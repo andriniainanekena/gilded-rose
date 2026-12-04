@@ -1,6 +1,7 @@
 import { GildedRose, Item } from '@/gilded-rose';
 
 const NORMAL = '+5 Dexterity Vest';
+const CONJURED = 'Conjured Mana Cake';
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
@@ -94,6 +95,27 @@ describe('GildedRose', () => {
       expectState(updateOnce(BACKSTAGE, 15, 50), 14, 50);
       expectState(updateOnce(BACKSTAGE, 10, 49), 9, 50);
       expectState(updateOnce(BACKSTAGE, 5, 48), 4, 50);
+    });
+  });
+
+  describe('Conjured items', () => {
+    it('lose two quality before expiration', () => {
+      expectState(updateOnce(CONJURED, 10, 20), 9, 18);
+    });
+
+    it('lose four quality on and after expiration', () => {
+      expectState(updateOnce(CONJURED, 0, 20), -1, 16);
+      expectState(updateOnce(CONJURED, -3, 20), -4, 16);
+    });
+
+    it('never lose quality below zero', () => {
+      expectState(updateOnce(CONJURED, 5, 1), 4, 0);
+      expectState(updateOnce(CONJURED, 5, 0), 4, 0);
+      expectState(updateOnce(CONJURED, 0, 3), -1, 0);
+    });
+
+    it('recognize any name starting with Conjured', () => {
+      expectState(updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
     });
   });
 
