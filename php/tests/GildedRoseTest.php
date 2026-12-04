@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 class GildedRoseTest extends TestCase
 {
     private const NORMAL = '+5 Dexterity Vest';
+    private const CONJURED = 'Conjured Mana Cake';
     private const AGED_BRIE = 'Aged Brie';
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
     private const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
@@ -115,6 +116,29 @@ class GildedRoseTest extends TestCase
         $this->assertState($this->updateOnce(self::BACKSTAGE, 12, 50), 11, 50);
         $this->assertState($this->updateOnce(self::BACKSTAGE, 10, 49), 9, 50);
         $this->assertState($this->updateOnce(self::BACKSTAGE, 5, 48), 4, 50);
+    }
+
+    public function testConjuredItemDegradesTwiceBeforeExpiration(): void
+    {
+        $this->assertState($this->updateOnce(self::CONJURED, 10, 20), 9, 18);
+    }
+
+    public function testConjuredItemDegradesFourTimesAfterExpiration(): void
+    {
+        $this->assertState($this->updateOnce(self::CONJURED, 0, 20), -1, 16);
+        $this->assertState($this->updateOnce(self::CONJURED, -3, 20), -4, 16);
+    }
+
+    public function testConjuredItemRespectsMinimumQuality(): void
+    {
+        $this->assertState($this->updateOnce(self::CONJURED, 5, 1), 4, 0);
+        $this->assertState($this->updateOnce(self::CONJURED, 5, 0), 4, 0);
+        $this->assertState($this->updateOnce(self::CONJURED, 0, 3), -1, 0);
+    }
+
+    public function testConjuredPrefixSelectsConjuredUpdater(): void
+    {
+        $this->assertState($this->updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
     }
 
     public function testInventoryUpdatesItemsIndependently(): void
