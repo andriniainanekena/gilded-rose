@@ -168,6 +168,33 @@ class GildedRoseTest extends TestCase
         $this->assertState($item, -1, 8);
     }
 
+    public function testNullInventoryIsRejected(): void
+    {
+        $this->expectException(\TypeError::class);
+        new GildedRose(null);
+    }
+
+    public function testNullItemIsRejected(): void
+    {
+        $this->expectException(\TypeError::class);
+        (new GildedRose([null]))->updateQuality();
+    }
+
+    public function testNullNameIsRejected(): void
+    {
+        $this->expectException(\TypeError::class);
+        new Item(null, 5, 10);
+    }
+
+    public function testUninitializedNameIsRejected(): void
+    {
+        $item = new Item(self::NORMAL, 5, 10);
+        unset($item->name);
+
+        $this->expectException(\TypeError::class);
+        (new GildedRose([$item]))->updateQuality();
+    }
+
     public function testEmptyInventory(): void
     {
         (new GildedRose([]))->updateQuality();

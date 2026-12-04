@@ -146,3 +146,24 @@ ps.bat
 ```
 
 **Happy coding**!
+
+## Refactoring notes
+
+The original behavior is protected by characterization tests and a golden master.
+The `Item` model remains unchanged.
+
+- `GildedRose` delegates each item update to an updater selected by `ItemUpdaterFactory`.
+- `BaseItemUpdater` defines the daily update sequence and shared quality limits.
+- `DegradingItemUpdater` handles normal and Conjured items with daily rates of 1 and 2.
+- `AgedBrieUpdater`, `BackstagePassUpdater` and `SulfurasUpdater` handle special items.
+- A new behavior can be implemented in an updater and registered in the factory.
+- Native PHP types reject null inventories, items and names. The factory also rejects uninitialized names.
+
+Run the refactoring tests from this directory:
+
+```sh
+php vendor/bin/phpunit tests/GildedRoseTest.php
+GOLDEN_UPDATE=false php vendor/bin/phpunit tests/GoldenMasterTest.php
+```
+
+The golden master contains 3,690 scenarios over three days and should remain unchanged during refactoring.
