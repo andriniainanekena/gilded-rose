@@ -26,57 +26,69 @@ export class GildedRose {
     this.items = items;
   }
 
-
   updateQuality(): Item[] {
     for (const item of this.items) {
-      if (!this.isAgedBrie(item) && !this.isBackstagePasses(item)) {
-        if (!this.isSulfuras(item)) {
-          this.decreaseQuality(item);
-        }
-      } else {
-        this.increaseQuality(item);
-
-        if (this.isBackstagePasses(item)) {
-          if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
-            this.increaseQuality(item);
-          }
-          if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
-            this.increaseQuality(item);
-          }
-        }
-      }
-
-      if (!this.isSulfuras(item)) {
-        item.sellIn -= 1;
-      }
-
-      if (this.isExpired(item)) {
-        if (!this.isAgedBrie(item)) {
-          if (!this.isBackstagePasses(item)) {
-            if (!this.isSulfuras(item)) {
-              this.decreaseQuality(item);
-            }
-          } else {
-            item.quality = MIN_QUALITY;
-          }
-        } else {
-          this.increaseQuality(item);
-        }
-      }
+      this.updateItem(item);
     }
     return this.items;
   }
 
-  private isAgedBrie(item: Item): boolean {
-    return item.name === AGED_BRIE;
+  private updateItem(item: Item): void {
+    if (this.isSulfuras(item)) {
+      return;
+    }
+
+    this.updateQualityForTheDay(item);
+    this.decreaseSellIn(item);
+
+    if (this.isExpired(item)) {
+      this.updateQualityOnceExpired(item);
+    }
+  }
+
+  private updateQualityForTheDay(item: Item): void {
+    switch (item.name) {
+      case AGED_BRIE:
+        this.increaseQuality(item);
+        break;
+      case BACKSTAGE_PASSES:
+        this.increaseBackstagePassesQuality(item);
+        break;
+      default:
+        this.decreaseQuality(item);
+    }
+  }
+
+  private updateQualityOnceExpired(item: Item): void {
+    switch (item.name) {
+      case AGED_BRIE:
+        this.increaseQuality(item);
+        break;
+      case BACKSTAGE_PASSES:
+        item.quality = MIN_QUALITY;
+        break;
+      default:
+        this.decreaseQuality(item);
+    }
+  }
+
+  private increaseBackstagePassesQuality(item: Item): void {
+    this.increaseQuality(item);
+
+    if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+    if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+  }
+
+  private decreaseSellIn(item: Item): void {
+    item.sellIn -= 1;
   }
 
   private isSulfuras(item: Item): boolean {
     return item.name === SULFURAS;
-  }
-
-  private isBackstagePasses(item: Item): boolean {
-    return item.name === BACKSTAGE_PASSES;
   }
 
   private isExpired(item: Item): boolean {
