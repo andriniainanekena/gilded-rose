@@ -15,9 +15,12 @@ export class Item {
 export class GildedRose {
   private readonly updaterFactory = new ItemUpdaterFactory();
 
-  items: Array<Item>;
+  readonly items: Array<Item>;
 
   constructor(items = [] as Array<Item>) {
+    if (items == null) {
+      throw new TypeError('items must not be null');
+    }
     this.items = items;
   }
 
